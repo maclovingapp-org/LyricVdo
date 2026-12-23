@@ -1,0 +1,12 @@
+.DS_Store
+build/
+.build/
+.swiftpm/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+graphify-out/
+.serena/
+# The owner's own songs for AI benchmarks. Never commit music or lyrics.
+TestSongs/*
+!TestSongs/README.md
