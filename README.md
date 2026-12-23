@@ -110,8 +110,8 @@ Pick the **LyricVdo** scheme, choose your own team under Signing & Capabilities,
 
 ## More free Mac apps from Macloving
 
-- [Diet Image](https://macloving.app/apps/dietimage): Make images smaller without making them worse.
-- [Metadata Kit](https://macloving.app/apps/metadatakit): Fix the dates on your photos and videos, in batches.
+- [Diet Image](https://github.com/maclovingapp-org/DietImage): Make images smaller without making them worse.
+- [Metadata Kit](https://github.com/maclovingapp-org/MetadataKit): Fix the dates on your photos and videos, in batches.
 - [Pixelift AI](https://macloving.app/apps/pixeliftai): Makes photos and videos larger and sharper with AI models that run on your Mac's GPU.
 - [ReelPull](https://macloving.app/apps/reelpull): Paste a link, pull the video home.
 
