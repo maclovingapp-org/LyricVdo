@@ -84,8 +84,9 @@ extension Stage {
     public init(project: Project, at time: MediaTime) {
         let now = time.seconds
         let style = project.style
+        let ends = project.resolvedEnds()
         let timed: [Timed] = project.lyrics.indices.compactMap { index in
-            guard let start = project.lyrics[index].start, let end = project.resolvedEnd(ofLine: index) else { return nil }
+            guard let start = project.lyrics[index].start, let end = ends[index] else { return nil }
             return Timed(index: index, start: start.seconds, end: end.seconds)
         }.sorted { ($0.start, $0.index) < ($1.start, $1.index) }
 

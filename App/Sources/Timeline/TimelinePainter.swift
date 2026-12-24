@@ -149,9 +149,10 @@ struct TimelinePainter {
     }
 
     private func drawLines() {
+        let ends = project.resolvedEnds()
         for index in project.lyrics.indices {
             let line = project.lyrics[index]
-            guard let start = line.start, let end = project.resolvedEnd(ofLine: index) else { continue }
+            guard let start = line.start, let end = ends[index] else { continue }
             clip(rect(start, end, .lyrics), text: line.text, color: line.needsReview ? .systemOrange : .controlAccentColor,
                  isSelected: model.selection.lines.contains(line.id), dashed: line.needsReview)
         }

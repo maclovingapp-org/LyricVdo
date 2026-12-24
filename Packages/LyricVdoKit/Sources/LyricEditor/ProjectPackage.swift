@@ -70,7 +70,9 @@ public enum ProjectPackage {
             let target = folder.appending(path: backup.name)
             if !files.fileExists(atPath: target.path(percentEncoded: false)) { try backup.data.write(to: target) }
         }
-        let folders = contents.mediaFolders + [previous.map(mediaFolder(in:))].compactMap(\.self)
+        // The saved project's own copy first: it is on the same disk, so it can be linked. A file in the working folder
+        // would be copied in full again at every save of a project on another disk.
+        let folders = [previous.map(mediaFolder(in:))].compactMap(\.self) + contents.mediaFolders
         var names = embeddedNames(in: contents.project)
         if contents.keepsAllMedia, let previous { names.formUnion(mediaNames(in: previous)) }
         for name in names where isSafe(name) {

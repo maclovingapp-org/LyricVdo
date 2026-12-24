@@ -2,6 +2,7 @@ import CoreImage
 import CoreVideo
 import Foundation
 import ImageIO
+import simd
 
 /// A bitmap in memory the GPU reads directly, so nothing is uploaded again for each frame.
 final class PixelImage {
@@ -54,7 +55,7 @@ final class PixelImage {
                     let t = min(1, max(0, (x * dx + y * dy) / (2 * half) + 0.5))
                     noise ^= noise << 13; noise ^= noise >> 17; noise ^= noise << 5
                     let dither = Double(noise & 0xFFFF) / 65_536
-                    let color = (a + (b - a) * t) * 255
+                    let color = simd_max((a + (b - a) * t) * 255, .zero)
                     pointer[0] = UInt8(min(255, color.z + dither)); pointer[1] = UInt8(min(255, color.y + dither))
                     pointer[2] = UInt8(min(255, color.x + dither)); pointer[3] = 255
                     pointer += 4

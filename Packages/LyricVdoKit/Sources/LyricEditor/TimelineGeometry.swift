@@ -66,10 +66,11 @@ extension TimelineGeometry {
         case .lyrics:
             var body: TimelineHit = .empty
             var nearest = Self.edgeReach
+            let ends = project.resolvedEnds()
             // Later lines are drawn on top.
             for index in project.lyrics.indices.reversed() {
                 let line = project.lyrics[index]
-                guard let start = line.start, let end = project.resolvedEnd(ofLine: index) else { continue }
+                guard let start = line.start, let end = ends[index] else { continue }
                 let (left, right) = (self.x(start), self.x(end))
                 // Edges reach further outside than in, so short lines can still be moved.
                 let inner = min(Self.edgeReach, (right - left) / 4)

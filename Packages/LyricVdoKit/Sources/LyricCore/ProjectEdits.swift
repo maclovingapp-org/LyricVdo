@@ -14,6 +14,20 @@ extension Project {
         return min(next ?? .init(microseconds: .max / 4), start + Self.longestOpenLine)
     }
 
+    /// `resolvedEnd` for every line. Asking line by line reads the whole song each time.
+    public func resolvedEnds() -> [MediaTime?] {
+        let starts = lyrics.compactMap(\.start).sorted()
+        return lyrics.map { line in
+            guard let start = line.start else { return nil }
+            if let end = line.end { return max(end, start + LyricLine.minimumDuration) }
+            // The first start after this one.
+            var low = 0, high = starts.count
+            while low < high { let middle = (low + high) / 2; if starts[middle] > start { high = middle } else { low = middle + 1 } }
+            let limit = start + Self.longestOpenLine
+            return low < starts.count ? min(starts[low], limit) : limit
+        }
+    }
+
     /// One line per row. Blank rows and section headings are skipped; the rest is kept exactly, including leading and
     /// trailing spaces.
     public static func lines(fromPlainText text: String) -> [LyricLine] {
@@ -229,9 +243,10 @@ public enum Snapping {
     }
     public static func candidates(in project: Project, excluding ids: Set<UUID> = [], playhead: MediaTime? = nil) -> [MediaTime] {
         var times = [MediaTime.zero, project.duration] + project.markers.map(\.time)
+        let ends = project.resolvedEnds()
         for index in project.lyrics.indices where !ids.contains(project.lyrics[index].id) {
             if let start = project.lyrics[index].start { times.append(start) }
-            if let end = project.resolvedEnd(ofLine: index) { times.append(end) }
+            if let end = ends[index] { times.append(end) }
         }
         if let playhead { times.append(playhead) }
         return times

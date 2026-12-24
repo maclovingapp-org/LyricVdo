@@ -4,6 +4,12 @@
 
 - Rows such as [Verse] and [Chorus] are left out when you paste or import lyrics.
 
+## 1.0.1 (2026-12-24)
+
+- Damaged project and lyric files can no longer crash LyricVdo.
+- Long songs play and scrub much more smoothly.
+- Projects on another disk no longer copy all their media again at every autosave.
+
 ## 1.0.0 (2026-12-07)
 
 - Make lyric videos in 16:9, 9:16, 1:1 or a custom size.

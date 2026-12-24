@@ -64,7 +64,12 @@ public enum ProjectFile {
 extension Project {
     /// Makes sure values that code relies on are in range, whatever the file said.
     mutating func repair() {
+        func keep(_ value: inout Double, _ range: ClosedRange<Double>) { value = min(range.upperBound, max(range.lowerBound, value)) }
+        func keep(_ color: inout RGBA) {
+            keep(&color.red, 0...1); keep(&color.green, 0...1); keep(&color.blue, 0...1); keep(&color.alpha, 0...1)
+        }
         canvas = Canvas(width: canvas.width, height: canvas.height)
+        export.shortSide = min(8192, max(64, export.shortSide))
         var seen = Set<UUID>()
         for index in lyrics.indices {
             if !seen.insert(lyrics[index].id).inserted { lyrics[index].id = UUID() }
@@ -74,8 +79,37 @@ extension Project {
         background.pictures.removeAll { !known.contains($0.mediaID) }
         for index in background.pictures.indices {
             background.pictures[index].duration = max(Picture.minimumDuration, background.pictures[index].duration)
+            background.pictures[index].transitionDuration = max(.zero, background.pictures[index].transitionDuration)
+            keep(&background.pictures[index].zoom, 0.1...20)
+            keep(&background.pictures[index].focusX, -1...1); keep(&background.pictures[index].focusY, -1...1)
+            keep(&background.pictures[index].motionAmount, 0...2)
+            keep(&background.pictures[index].blur, 0...500)
+            keep(&background.pictures[index].opacity, 0...1)
         }
+        switch background.fill {
+        case .solid(var color): keep(&color); background.fill = .solid(color)
+        case .gradient(var a, var b, var angle): keep(&a); keep(&b); keep(&angle, -3600...3600); background.fill = .gradient(a, b, angle: angle)
+        }
+        keep(&background.tint); keep(&background.tintOpacity, 0...1)
         if let song, !known.contains(song.mediaID) { self.song = nil }
+        if var fixed = song {
+            fixed.sourceDuration = max(.zero, fixed.sourceDuration)
+            fixed.trimStart = fixed.trimStart.clamped(.zero, fixed.sourceDuration)
+            fixed.trimEnd = fixed.trimEnd.clamped(fixed.trimStart, fixed.sourceDuration)
+            fixed.offset = max(.zero, fixed.offset)
+            fixed.fadeIn = max(.zero, fixed.fadeIn); fixed.fadeOut = max(.zero, fixed.fadeOut)
+            song = fixed
+        }
+        for index in cards.indices { cards[index].duration = max(.zero, cards[index].duration) }
+        silentDuration = max(.zero, silentDuration); tail = max(.zero, tail)
+        style.entranceDuration = max(.zero, style.entranceDuration)
+        style.fontWeight = min(1000, max(1, style.fontWeight))
+        keep(&style.tracking, -500...500); keep(&style.lineSpacing, 0.1...10)
+        keep(&style.inactiveOpacity, 0...1); keep(&style.shadowOpacity, 0...1); keep(&style.pillOpacity, 0...1)
+        keep(&style.outlineWidth, 0...200); keep(&style.shadowRadius, 0...500); keep(&style.shadowOffset, -500...500)
+        keep(&style.pillPadding, 0...1000); keep(&style.pillRadius, 0...1000)
+        keep(&style.positionX, -2...3); keep(&style.positionY, -2...3)
+        keep(&style.activeColor); keep(&style.upcomingColor); keep(&style.outlineColor); keep(&style.shadowColor); keep(&style.pillColor)
         style.fontSize = style.fontSize.isFinite ? min(600, max(8, style.fontSize)) : 84
         style.maxWidth = style.maxWidth.isFinite ? min(1, max(0.1, style.maxWidth)) : 0.84
         style.visibleLines = min(11, max(1, style.visibleLines))

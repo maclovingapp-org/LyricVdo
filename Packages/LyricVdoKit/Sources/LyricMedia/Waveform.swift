@@ -61,7 +61,8 @@ public struct Waveform: Equatable, Sendable {
 
         let slice = Int(sampleRate / finestRate)
         var peaks: [UInt8] = [], loudness: [UInt8] = []
-        peaks.reserveCapacity(Int(total * finestRate) + 1)
+        // The length is only what the file claims, so reserve no more than a few hours' worth.
+        if total.isFinite, total > 0 { peaks.reserveCapacity(Int(min(total, 14_400) * finestRate) + 1) }
         var pending: [Float] = []
         func measure(_ samples: ArraySlice<Float>) {
             samples.withUnsafeBufferPointer { buffer in

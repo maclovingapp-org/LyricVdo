@@ -7,7 +7,7 @@ Every dependency, font and model, with its source and licence. Checked on 2026-1
 | Component | Version | Licence | Source | Changes |
 |---|---|---|---|---|
 | MaclovingKit | 1.0.0 | MIT | https://github.com/maclovingapp-org/macloving-kit | none |
-| Sparkle | 2.10.0 | MIT-style, with bundled notices | github.com/sparkle-project/Sparkle | thinned to arm64 |
+| Sparkle | 2.11.1 | MIT-style, with bundled notices | github.com/sparkle-project/Sparkle | thinned to arm64 |
 
 ### Fonts (SIL Open Font License 1.1)
 

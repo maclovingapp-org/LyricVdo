@@ -168,9 +168,10 @@ final class TimelineCanvas: NSView {
     override func accessibilityChildren() -> [Any]? {
         if let elements { return elements }
         let lanes = lanes
+        let ends = model.project.resolvedEnds()
         let made: [NSAccessibilityElement] = model.project.lyrics.indices.compactMap { index in
             let line = model.project.lyrics[index]
-            guard let start = line.start, let end = model.project.resolvedEnd(ofLine: index) else { return nil }
+            guard let start = line.start, let end = ends[index] else { return nil }
             // Kept between edits, so VoiceOver stays where it is.
             let element = elementsByLine[line.id] ?? TimelineLineElement()
             elementsByLine[line.id] = element

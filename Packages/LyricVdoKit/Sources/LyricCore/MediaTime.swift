@@ -4,14 +4,17 @@ import Foundation
 public struct MediaTime: Hashable, Comparable, Codable, Sendable {
     public var microseconds: Int64
 
+    /// About three years. Times from files stay inside it, so sums and frame counts can't overflow.
+    static let limit: Int64 = 100_000_000_000_000
+
     public init(microseconds: Int64) { self.microseconds = microseconds }
-    public init(milliseconds: Int64) { microseconds = milliseconds * 1_000 }
+    public init(milliseconds: Int64) { microseconds = max(-Self.limit / 1_000, min(Self.limit / 1_000, milliseconds)) * 1_000 }
     public init(seconds: Double) {
         let value = (seconds * 1_000_000).rounded()
-        microseconds = value.isFinite ? Int64(max(-9e15, min(9e15, value))) : 0
+        microseconds = value.isFinite ? Int64(max(-Double(Self.limit), min(Double(Self.limit), value))) : 0
     }
     public init(from decoder: any Decoder) throws {
-        microseconds = try decoder.singleValueContainer().decode(Int64.self)
+        microseconds = max(-Self.limit, min(Self.limit, try decoder.singleValueContainer().decode(Int64.self)))
     }
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.singleValueContainer()

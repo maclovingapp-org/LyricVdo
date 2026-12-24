@@ -169,12 +169,17 @@ public enum LyricImporter {
         }
         // A repeated chorus lists several times on one row, so timed rows need sorting.
         let timed = entries.filter { $0.time != nil }.sorted { ($0.time!, $0.order) < ($1.time!, $1.order) }
+        // The first later time after each entry, found from the back so many rows at one time stay quick.
+        var nextTimes = [MediaTime?](repeating: nil, count: timed.count)
+        for index in timed.indices.dropLast().reversed() {
+            nextTimes[index] = timed[index + 1].time! > timed[index].time! ? timed[index + 1].time : nextTimes[index + 1]
+        }
         var result: [LyricLine] = []
         for (index, entry) in timed.enumerated() {
             let (plain, stamps) = extractStamps(entry.text, opening: "<", closing: ">", dropTags: false)
             guard !plain.allSatisfy(\.isWhitespace), !SectionHeading.matches(plain) else { continue }
             // A positive LRC offset means the words should show earlier.
-            let next = timed[(index + 1)...].first { $0.time! > entry.time! }?.time
+            let next = nextTimes[index]
             var line = LyricLine(text: plain, start: entry.time, end: next)
             if next == nil, let last = stamps.last, last.0 >= (line.words.last?.upper ?? 0) { line.end = last.1 }
             apply(stamps, to: &line)
@@ -187,8 +192,9 @@ public enum LyricImporter {
 
 public enum LyricExporter {
     public static func text(for project: Project, format: LyricFormat) -> String {
+        let ends = project.resolvedEnds()
         let timed = project.lyrics.indices.compactMap { index -> (LyricLine, MediaTime, MediaTime)? in
-            guard let start = project.lyrics[index].start, let end = project.resolvedEnd(ofLine: index) else { return nil }
+            guard let start = project.lyrics[index].start, let end = ends[index] else { return nil }
             return (project.lyrics[index], start, end)
         }.sorted { $0.1 < $1.1 }
         switch format {
